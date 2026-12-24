@@ -606,3 +606,20 @@ body{background:#0B1026}
 .cz-m.lv1 .dots i.on{background:#2E8B57}
 .cz-m.lv2 .dots i.on{background:#C9A227}
 .cz-m.lv3 .dots i.on{background:#C0504D}
+/* 홈 가볍게 (2026-12-24) */
+.home-vibe .vibe{font-family:var(--en);font-weight:600;font-size:1.35rem;color:#FFFFFF;margin:2px 0 4px}
+.home-vibe h2{margin-bottom:10px}
+.home-vibe .cz-m{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.home-vibe .cz-m small{color:rgba(255,255,255,.8)}
+.home-vibe .cz-m b{color:#FFFFFF}
+.home-vibe .cz-m .dots i{background:rgba(255,255,255,.25)}
+.home-type{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:12px 16px;border-radius:14px;background:#FFFFFF;border:1px solid #E2DCCB;color:#0B1026;text-decoration:none}
+.home-type small{color:#5A6078;flex:none}
+.home-type b{flex:1;min-width:0}
+.home-type b span{font-family:var(--en)}
+.home-types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.home-types .ht{padding:10px 12px;border-radius:12px;background:#FFFFFF;border:1px solid #E2DCCB;display:flex;flex-direction:column}
+.home-types .ht b{font-family:var(--en);font-weight:600;color:#0B1026}
+.home-types .ht span{font-size:.85em;color:#5A6078}
+.home-types .ht.me{border:2px solid #C9A227;background:#FFF8E6}
+.more-title .cz-en{display:block;font-size:.7em}

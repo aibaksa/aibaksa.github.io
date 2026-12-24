@@ -301,28 +301,34 @@
   // ---------- 화면들 ----------
   var pages = {};
 
+  // 오늘의 에너지 한 칸: 점 3개와 좋음/보통/조심 (오늘의 운세·홈)
+  function czMeter(label, v) { var lv = cautionLevel(v), W = T.casual.today.lv; return h('div', { class: 'cz-m lv' + lv }, h('small', { text: label }), h('span', { class: 'dots', role: 'img', 'aria-label': label + ' ' + W[lv] }, [3, 2, 1].map(function (x) { return h('i', { class: x >= lv ? 'on' : '' }); })), h('b', { text: W[lv] })); }
+
   pages.home = function () {
-    var t = today(), p = me(), out = [];
-    // 메인 화면 (2026-12-23 새 디자인): AI 박사와 오방색·색동. 다른 화면은 그대로 (css 의 [data-page="home"])
+    var t = today(), p = me(), out = [], HM = T.casual.home;
+    // 메인 화면 (2026-12-24 가볍게): 영어 표지 말과 짧은 한국어, 오늘의 별명과 에너지, 유형 10가지, 메뉴 3개
     out.push(h('section', { class: 'hero-baksa' },
       h('div', { class: 'hero-text' }, h('div', { class: 'date', text: dateLine(t) }),
-        h('h1', { class: 'title en-slogan', lang: 'en', text: 'The Oracle of the East, now powered by AI.' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' }),
-        h('p', { class: 'bubble', text: '반갑습니다, AI 박사입니다. 오늘의 운을 함께 살펴볼까요?' })),
+        h('h1', { class: 'title en-slogan', lang: 'en', text: 'The Oracle of the East, now powered by AI.' }), h('p', { class: 'lead', text: HM.lead }),
+        h('p', { class: 'bubble', text: HM.bubble })),
       h('img', { class: 'baksa', src: 'img/baksa.svg', alt: '', 'aria-hidden': 'true' })),
       h('div', { class: 'saek', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5, 6].map(function () { return h('i'); })));
-    var card = h('section', { class: 'guide fest' }, h('div', { class: 'en', text: 'PERSONAL FORTUNE GUIDE' }), h('h2', { text: '오늘의 운 활용 전략' }));
     var r = p && calc(p);
     if (r && r.ok) {
-      var di = dayInfo(r, t.y, t.m, t.d, p.gender);
-      add(card, [h('p', { class: 'msg', text: di.text.headline }), bars(di.idx)]);
-      out.push(card, h('p', { class: 'small', text: IDX_NOTE }));
+      var di = dayInfo(r, t.y, t.m, t.d, p.gender), k = di.rel, n = S.dayIndex(t.y, t.m, t.d, 9973), tot = T.daily.total[k][n % T.daily.total[k].length], ty = T.casual.type[r.dayMaster];
+      out.push(h('section', { class: 'guide fest home-vibe' }, h('div', { class: 'en', text: T.casual.today.label }), h('div', { class: 'vibe', lang: 'en', text: T.casual.today.vibe[k].en }), h('h2', { text: tot.title }),
+        h('div', { class: 'cz-meter' }, czMeter('돈', di.idx[0]), czMeter('건강', di.idx[1]), czMeter('사랑', di.idx[2])),
+        h('a', { class: 'btn', href: '#/today', text: HM.todayBtn })),
+        h('a', { class: 'home-type', href: '#/total' }, h('small', { text: HM.myType }), h('b', {}, h('span', { lang: 'en', text: ty.nick }), ' · ' + ty.name), h('span', { text: '→' })));
     } else {
-      add(card, [h('p', { class: 'msg two-line', html: '생년월일을 입력하시면 오늘의 일진과 당신의 일간으로<br>하루를 쓰는 법을 알려 드립니다.' }), h('a', { class: 'btn', href: '#/person?role=self&back=', text: '생년월일 입력' })]);
-      out.push(card, h('p', { class: 'small', text: '생년월일은 이 기기에만 저장되며, 가입 없이 쓸 수 있습니다.' }));
+      out.push(h('section', { class: 'guide fest' }, h('div', { class: 'en', text: HM.newLabel }), h('h2', { text: HM.newTitle }), h('p', { class: 'msg', text: HM.newBody }),
+        h('a', { class: 'btn', href: '#/person?role=self&back=total', text: HM.newBtn })), h('p', { class: 'small', text: HM.privacy }));
     }
-    out.push(h('h2', { class: 'more-title', text: 'AI 박사의 풀이 메뉴' }));
+    out.push(h('h2', { class: 'more-title', text: HM.menuTitle }));
     // 2026-12-24 메뉴 3개로 간소화 (C-89): 미국 고객용으로 MBTI처럼 가볍게. 나머지 풀이는 전체 메뉴에 그대로
     out.push(h('section', { class: 'menu trio', 'aria-label': '주요 풀이' }, HOME3.map(function (m) { return menuCard(m); })));
+    out.push(h('h2', { class: 'more-title' }, h('span', { class: 'cz-en', lang: 'en', text: HM.typesLabel }), HM.typesTitle),
+      h('section', { class: 'home-types' }, T.casual.type.map(function (x, i) { return h('div', { class: 'ht' + (r && r.ok && i === r.dayMaster ? ' me' : '') }, h('b', { lang: 'en', text: x.nick }), h('span', { text: x.name })); })));
     out.push(h('p', { class: 'small more-link' }, h('a', { href: '#/menu', text: '다른 풀이 더 보기' })));
     return out;
   };
@@ -499,13 +505,12 @@
     var CT = T.casual.today, V = CT.vibe[k], msg = pick(D.message[k], 0), main = di.factor.caution[0], ch = clashHour(di.pillar.b);
     var wt = (main === 'luckclash' || main === 'yearclash') ? CT.safeTitle : pick(D.caution.title[main], 0);
     function sec(no, en, tt) { return h('div', { class: 'cz-head' }, h('span', { class: 'cz-no', text: no }), h('div', {}, h('div', { class: 'cz-en', text: en }), h('h2', { text: tt }))); }
-    function meter(label, v) { var lv = cautionLevel(v); return h('div', { class: 'cz-m lv' + lv }, h('small', { text: label }), h('span', { class: 'dots', role: 'img', 'aria-label': label + ' ' + CT.lv[lv] }, [3, 2, 1].map(function (x) { return h('i', { class: x >= lv ? 'on' : '' }); })), h('b', { text: CT.lv[lv] })); }
     function kit(ic, small, name) { return h('div', {}, ic, h('small', { text: small }), h('b', { text: name })); }
     return [head('오늘의 운세', t.m + '월 ' + t.d + '일 · ' + (p.name || '나')),
       h('section', { class: 'cz-type' }, h('div', { class: 'cz-en', text: CT.label }), h('div', { class: 'cz-big', lang: 'en', text: V.en }), h('h2', { text: tot.title }),
         h('div', { class: 'kw' }, tot.keywords.map(function (x) { return h('span', { text: '#' + x }); })), h('p', { class: 'cz-one', text: msg })),
       sec('1', 'ENERGY', '오늘의 에너지'), h('p', { class: 'small', text: CT.energyLead }),
-      h('div', { class: 'cz-meter' }, meter('돈', di.idx[0]), meter('건강', di.idx[1]), meter('사랑', di.idx[2])),
+      h('div', { class: 'cz-meter' }, czMeter('돈', di.idx[0]), czMeter('건강', di.idx[1]), czMeter('사랑', di.idx[2])),
       h('div', { class: 'paper' }, h('p', { class: 'use' }, h('b', { text: '이렇게 써 보세요 ' }), tot.use)),
       sec('2', 'LOVE · MONEY · WORK', '오늘의 한 줄'), h('section', { class: 'paper areas' },
         [['intimacy', '사랑', pick(D.love[di.factor.love], 1)], ['wealth', '돈', pick(D.area.wealth[k], 0)], ['career', '일', pick(D.area.career[k], 1)], ['g_health', '건강', pick(D.health[di.factor.health], 0)]].map(function (a) {
