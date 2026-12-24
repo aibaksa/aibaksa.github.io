@@ -114,6 +114,11 @@
     { k: 'child', t: '자녀 진로', d: '아이의 성향과 맞는 배움' },
     { k: 'luck', t: '개운법', d: '부족한 기운을 채우는 습관' },
   ];
+  var HOME3 = [ // 첫 화면 메뉴 3개 (C-89)
+    { k: 'total', t: '전체 사주 풀이', d: '타고난 기질과 인생의 큰 흐름' },
+    { k: 'match', t: '궁합', d: '두 사람의 기운이 만나는 결' },
+    { k: 'today', t: '오늘의 운세', d: '매일 바뀌는 오늘의 흐름' },
+  ];
   function menuCard(m, mini) {
     return h('a', { class: 'card c-' + m.k, href: '#/' + m.k }, icon(m.k), h('div', {}, h('h3', { text: m.t }), h('p', { text: m.d })), h('img', { class: 'wv', src: 'img/wave.png', alt: '', 'aria-hidden': 'true' }));
   }
@@ -316,9 +321,9 @@
       out.push(card, h('p', { class: 'small', text: '생년월일은 이 기기에만 저장되며, 가입 없이 쓸 수 있습니다.' }));
     }
     out.push(h('h2', { class: 'more-title', text: 'AI 박사의 풀이 메뉴' }));
-    out.push(h('section', { class: 'menu', 'aria-label': '주요 풀이' }, MENU.slice(0, 4).map(function (m) { return menuCard(m); })));
-    out.push(h('h2', { class: 'more-title', text: '두 사람과 가족, 그리고 개운' }));
-    out.push(h('section', { class: 'menu mini', 'aria-label': '더 보기' }, MENU.slice(4).map(function (m) { return menuCard(m, true); })));
+    // 2026-12-24 메뉴 3개로 간소화 (C-89): 미국 고객용으로 MBTI처럼 가볍게. 나머지 풀이는 전체 메뉴에 그대로
+    out.push(h('section', { class: 'menu trio', 'aria-label': '주요 풀이' }, HOME3.map(function (m) { return menuCard(m); })));
+    out.push(h('p', { class: 'small more-link' }, h('a', { href: '#/menu', text: '다른 풀이 더 보기' })));
     return out;
   };
 

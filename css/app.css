@@ -547,3 +547,7 @@ body[data-page] nav.tabs{background:rgba(11,16,38,.97)!important}
 body[data-page] nav.tabs a{color:#B9BCD6!important}
 body[data-page] nav.tabs a.on{color:#F4D58D!important}
 body{background:#0B1026}
+/* 첫 화면 메뉴 3개 (2026-12-24, C-89): 전체 사주 풀이는 넓게, 궁합·오늘의 운세는 둘로 */
+.menu.trio .card:first-child{grid-column:1/-1}
+.more-link{text-align:center;margin-top:14px}
+.more-link a{color:inherit;text-decoration:underline;text-underline-offset:3px}
