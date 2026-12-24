@@ -301,7 +301,7 @@
     // 메인 화면 (2026-12-23 새 디자인): AI 박사와 오방색·색동. 다른 화면은 그대로 (css 의 [data-page="home"])
     out.push(h('section', { class: 'hero-baksa' },
       h('div', { class: 'hero-text' }, h('div', { class: 'date', text: dateLine(t) }),
-        h('h1', { class: 'title', text: '오늘, 운을 어떻게 쓰시겠습니까?' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' }),
+        h('h1', { class: 'title en-slogan', lang: 'en', text: 'The Oracle of the East, now powered by AI.' }), h('p', { class: 'lead', text: '당신의 사주에 맞춘 일상의 의사결정 가이드' }),
         h('p', { class: 'bubble', text: '반갑습니다, AI 박사입니다. 오늘의 운을 함께 살펴볼까요?' })),
       h('img', { class: 'baksa', src: 'img/baksa.svg', alt: '', 'aria-hidden': 'true' })),
       h('div', { class: 'saek', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5, 6].map(function () { return h('i'); })));

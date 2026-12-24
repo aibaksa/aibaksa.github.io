@@ -458,6 +458,8 @@ nav.tabs a.on .fillable{fill:currentColor}
 .hero-baksa .hero-text{flex:1 1 auto;min-width:0;position:relative;z-index:1}
 .hero-baksa .date{color:#FFD86B}
 .hero-baksa h1.title{color:#FFFFFF;font-size:var(--fs-chapter);margin:6px 0 8px}
+/* 2026-12-24 영어 슬로건 (C-88): 영문 서체 EB Garamond */
+.hero-baksa h1.title.en-slogan{font-family:var(--en);font-weight:600;letter-spacing:0;line-height:1.15}
 .hero-baksa .lead{color:#E7E2FF}
 .hero-baksa .bubble{position:relative;margin:14px 0 4px;background:#FFFFFF;color:#2B1F5C;font-size:var(--fs-sub);font-weight:600;line-height:var(--lh-tight);border-radius:16px 16px 4px 16px;padding:10px 12px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .hero-baksa .bubble::after{content:"";position:absolute;right:-8px;bottom:6px;border:8px solid transparent;border-left-color:#FFFFFF;border-right:0}
