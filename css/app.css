@@ -589,3 +589,9 @@ body{background:#0B1026}
 .cz-more[open] summary{margin-bottom:10px}
 .cz-tip{margin-top:22px;border:1px solid #D9B96A;background:#FFFBEF}
 .cz-kit .swatch{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+/* 궁합 결과지 (2026-12-24) */
+.cz-two.cz-pair{grid-template-columns:1fr 1fr;gap:10px}
+.cz-pair .paper{display:flex;flex-direction:column;gap:2px;text-align:center;padding:14px 10px;margin:0}
+.cz-pair small{color:var(--gray)}
+.cz-date{display:flex;gap:14px;align-items:flex-start}
+.cz-date .swatch{flex:none;width:34px;height:34px;border-radius:50%;margin-top:4px}

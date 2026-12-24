@@ -448,12 +448,12 @@
     });
   }
   function cardButton(d) {
-    var file = null, btn = h('button', { class: 'btn ghost small-btn', type: 'button', text: '오늘의 운세 카드 저장 · 공유' });
+    var file = null, btn = h('button', { class: 'btn ghost small-btn', type: 'button', text: d.btn || '오늘의 운세 카드 저장 · 공유' });
     var ready = drawCard(d).then(function (b) { if (b) file = new File([b], 'saju_' + d.stamp + '.png', { type: 'image/png' }); return file; }).catch(function () { return null; });
     function down(f) { var a = h('a', { href: URL.createObjectURL(f), download: f.name }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
     function use(f) {
       if (!f) { say('카드를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
-      if (navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'AI 박사가 알려주는 사주 · 오늘의 운세' }).catch(function () { });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'AI 박사가 알려주는 사주 · ' + (d.share || '오늘의 운세') }).catch(function () { });
       else { down(f); say('카드 그림을 저장했습니다.'); }
     }
     btn.onclick = function () { if (file) use(file); else ready.then(use); }; // 미리 만들어 두어 누르자마자 공유 창이 뜨게 한다
@@ -575,12 +575,32 @@
     var ea = S.STEM_ELEMENT[a.dayMaster], eb = S.STEM_ELEMENT[b.dayMaster], rr = rel(ea, eb);
     var out = [head(title, lead), picker('partner', other.id, kind),
       h('p', { class: 'muted', text: nameOf(p) + ' ' + S.STEMS[a.dayMaster] + ELH[ea] + ' · ' + nameOf(other) + ' ' + S.STEMS[b.dayMaster] + ELH[eb] })];
-    if (kind === 'match') {
-      var M = T.match.rel[rr], br = S.branchRelation(a.pillars.day.b, b.pillars.day.b);
-      out.push(h('div', { class: 'paper' }, h('h3', { text: M.title }), paras(M.body), h('p', { class: 'muted', text: M.tip })),
-        h('h2', { class: 'sec', text: '두 사람의 하루 리듬' }), h('div', { class: 'paper' }, h('p', { text: T.match.branch[br] })),
-        S.stemsCombine(a.dayMaster, b.dayMaster) ? h('p', { class: 'small', text: '두 사람의 일간이 서로 끌어당기는 짝(천간합)을 이룹니다.' }) : null,
-        h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/intimacy?id=' + other.id, text: '속궁합도 보기 →' })));
+    if (kind === 'match') { // 2026-12-24: 전체 사주 풀이처럼 짧은 결과지. 자세한 풀이는 "더 알고 싶다면"에만
+      var M = T.match.rel[rr], br = S.branchRelation(a.pillars.day.b, b.pillars.day.b), CM = T.casual.match, R = CM.rel[rr], RH = CM.rhythm[br];
+      var ta = T.casual.type[a.dayMaster], tb = T.casual.type[b.dayMaster], comb = a.elements.map(function (v, i) { return v + b.elements[i]; }), fe = comb.indexOf(Math.min.apply(null, comb));
+      var col = T.daily.gaeun[fe].color[0], dt = CM.date[fe];
+      function sec(no, en, t) { return h('div', { class: 'cz-head' }, h('span', { class: 'cz-no', text: no }), h('div', {}, h('div', { class: 'cz-en', text: en }), h('h2', { text: t }))); }
+      function list(x, cls) { return h('ul', { class: 'cz-list ' + cls }, x.map(function (y) { return h('li', { text: y }); })); }
+      out.splice(2, 1);
+      out.push(h('section', { class: 'cz-type' }, h('div', { class: 'cz-en', text: CM.label }),
+        h('div', { class: 'cz-big', lang: 'en', text: ta.nick + ' × ' + tb.nick }), h('h2', { text: R.name }), h('div', { class: 'cz-en', lang: 'en', text: R.en }),
+        h('div', { class: 'kw' }, R.keywords.map(function (k) { return h('span', { text: k }); })), h('p', { class: 'cz-one', text: R.one })),
+        h('div', { class: 'cz-two cz-pair' }, [[p, ta], [other, tb]].map(function (x) { return h('div', { class: 'paper' }, h('small', { text: nameOf(x[0]) }), h('b', { text: x[1].name }), h('span', { class: 'small', lang: 'en', text: x[1].en })); })),
+        sec('1', 'CHEMISTRY', '두 사람의 케미'), h('div', { class: 'paper' }, h('p', { text: R.body }), S.stemsCombine(a.dayMaster, b.dayMaster) ? h('p', { class: 'small', text: CM.pull }) : null),
+        sec('2', 'GOOD & HARD', '잘 맞는 점과 부딪히는 점'), h('div', { class: 'cz-two' },
+          h('div', { class: 'paper' }, h('h3', { text: '잘 맞는 점' }), list(R.good, 'plus')), h('div', { class: 'paper' }, h('h3', { text: '부딪히는 점' }), list(R.hard, 'minus'))),
+        sec('3', 'DAILY RHYTHM', '일상의 리듬'), h('div', { class: 'paper' }, h('h3', { text: RH.name }), h('p', { text: RH.line })),
+        sec('4', 'DATE IDEA', '함께하면 좋은 데이트'), h('p', { class: 'small', text: CM.dateLead }), h('div', { class: 'paper cz-date' },
+          h('span', { class: 'swatch', style: 'background:' + col.hex, 'aria-hidden': 'true' }), h('div', {}, h('h3', { text: dt.name }), h('p', { text: dt.line }), h('p', { class: 'small', text: '어울리는 색 · ' + col.name }))),
+        sec('5', 'TIPS', '사이가 더 좋아지는 법'), h('div', { class: 'paper' }, list(R.tips, 'plus')),
+        h('div', { class: 'row-btns' }, cardButton({ label: CM.label, msgLabel: 'ONE LINE', btn: '궁합 카드 저장 · 공유', share: '궁합', date: ta.nick + ' × ' + tb.nick, stamp: 'match', day: R.en, title: R.name, kw: R.keywords, msg: R.one })),
+        h('p', { class: 'small', text: '카드에는 이름과 생년월일이 들어가지 않습니다.' }), h('p', { class: 'sr', id: 'card-say', 'aria-live': 'polite' }),
+        h('details', { class: 'cz-more' }, h('summary', { text: T.casual.more }),
+          h('p', { class: 'muted', text: nameOf(p) + ' ' + S.STEMS[a.dayMaster] + ELH[ea] + ' · ' + nameOf(other) + ' ' + S.STEMS[b.dayMaster] + ELH[eb] }),
+          h('div', { class: 'paper' }, h('h3', { text: M.title }), paras(M.body), h('p', { class: 'muted', text: M.tip })),
+          h('div', { class: 'paper' }, h('h3', { text: '두 사람의 하루 리듬' }), h('p', { text: T.match.branch[br] })),
+          S.stemsCombine(a.dayMaster, b.dayMaster) ? h('p', { class: 'small', text: '두 사람의 일간이 서로 끌어당기는 짝(천간합)을 이룹니다.' }) : null,
+          h('a', { class: 'btn ghost small-btn', href: '#/intimacy?id=' + other.id, text: '속궁합도 보기 →' })));
     } else {
       var I = T.intimacy.rel[rr];
       out.push(h('p', { class: 'small', text: T.intimacy.intro }),
