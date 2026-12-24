@@ -387,31 +387,35 @@
     var c = cv.getContext('2d'), SER = '"Noto Serif KR", serif', SAN = '"Baksa Sans", sans-serif', EN = '"EB Garamond", Georgia, serif';
     var fonts = ['900 50px ' + SER, '500 28px ' + EN, '700 34px ' + SER, '900 64px ' + SER, '600 30px ' + SAN, '700 40px ' + SER];
     var all = [d.date, d.day, d.title, d.kw.join(' '), d.msg, CARD_URL, "AI 박사가 알려주는 사주 TODAY'S FORTUNE MESSAGE"].join(' ');
-    // 2026-12-23 새 색 (C-85): 남보라 바탕, 색동 띠, 자홍 빛, AI 박사, 노랑 강조. 이름·생일은 넣지 않음
+    // 2026-12-24 밤하늘과 금빛 (C-87): 남색 밤하늘, 별, 금빛 테두리, AI 박사. 이름·생일은 넣지 않음
     return Promise.all(fonts.map(function (f) { return document.fonts ? document.fonts.load(f, all).catch(function () { }) : null; }).concat([loadImg('img/baksa.svg'), loadImg('img/gat.svg')])).then(function (r) {
       var baksa = r[fonts.length], gat = r[fonts.length + 1];
-      var g = c.createLinearGradient(0, 0, W * .5, H); g.addColorStop(0, '#1E1B4F'); g.addColorStop(.55, '#2E1F6E'); g.addColorStop(1, '#561E5E');
+      var g = c.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, '#0B1026'); g.addColorStop(.6, '#131C42'); g.addColorStop(1, '#1B2A5E');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
-      var rg = c.createRadialGradient(W - 150, 190, 10, W - 150, 190, 300); rg.addColorStop(0, 'rgba(255,92,168,.4)'); rg.addColorStop(1, 'rgba(255,92,168,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
-      if (gat) { c.globalAlpha = .14; c.drawImage(gat, 30, H - 330, 440, 286); c.globalAlpha = 1; }
-      ['#E8384F', '#FF8A1F', '#FFD23F', '#2BB673', '#2F80ED', '#9B51E0', '#FF5CA8'].forEach(function (col, i) { c.fillStyle = col; c.fillRect(i * W / 7, 0, W / 7 + 1, 18); c.fillRect(i * W / 7, H - 18, W / 7 + 1, 18); });
-      if (baksa) { var bh = 250, bw = bh * 400 / 760; c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 20; c.shadowOffsetY = 8; c.drawImage(baksa, W - 60 - bw, 60, bw, bh); c.restore(); }
+      var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      for (var i = 0; i < 140; i++) { var sx = rnd() * W, sy = rnd() * H, sr = rnd() * 1.8 + .4; c.globalAlpha = rnd() * .6 + .25; c.fillStyle = rnd() < .25 ? '#F4D58D' : '#FFFFFF'; c.beginPath(); c.arc(sx, sy, sr, 0, 7); c.fill(); }
+      c.globalAlpha = 1;
+      var rg = c.createRadialGradient(W - 150, 190, 10, W - 150, 190, 300); rg.addColorStop(0, 'rgba(244,213,141,.28)'); rg.addColorStop(1, 'rgba(244,213,141,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+      if (gat) { c.globalAlpha = .10; c.drawImage(gat, 30, H - 330, 440, 286); c.globalAlpha = 1; }
+      c.strokeStyle = 'rgba(244,213,141,.75)'; c.lineWidth = 3; c.strokeRect(36, 36, W - 72, H - 72);
+      c.strokeStyle = 'rgba(244,213,141,.35)'; c.lineWidth = 1.5; c.strokeRect(50, 50, W - 100, H - 100);
+      if (baksa) { var bh = 250, bw = bh * 400 / 760; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 20; c.shadowOffsetY = 8; c.drawImage(baksa, W - 80 - bw, 70, bw, bh); c.restore(); }
       c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       c.fillStyle = '#FFFFFF'; c.font = fonts[0]; c.fillText('AI 박사가 알려주는 사주', W / 2, 170);
-      c.fillStyle = '#FFD86B'; c.font = fonts[1]; c.fillText("TODAY'S FORTUNE", W / 2, 236);
-      c.fillStyle = '#CFC8F2'; c.fillText(d.date, W / 2, 284);
-      c.fillStyle = '#FFD23F'; c.font = fonts[2]; c.fillText(d.day, W / 2, 372);
+      c.fillStyle = '#F4D58D'; c.font = fonts[1]; c.fillText("TODAY'S FORTUNE", W / 2, 236);
+      c.fillStyle = '#C9D1EE'; c.fillText(d.date, W / 2, 284);
+      c.fillStyle = '#F4D58D'; c.font = fonts[2]; c.fillText(d.day, W / 2, 372);
       c.font = fonts[3]; var tl = wrapText(c, d.title, 860).slice(0, 3); c.font = fonts[5]; var ml = wrapText(c, d.msg, 800).slice(0, 5);
       var y = 480 + Math.max(0, (1180 - 480 - (tl.length * 90 + 340 + ml.length * 70)) / 2);
       c.fillStyle = '#FFFFFF'; c.font = fonts[3];
       tl.forEach(function (l) { c.fillText(l, W / 2, y); y += 90; });
       c.font = fonts[4]; var tags = d.kw.map(function (k) { return '#' + k; }), tw = tags.map(function (t) { return c.measureText(t).width + 40; }), tx = W / 2 - (tw.reduce(function (a, b) { return a + b; }, 0) + 16 * (tags.length - 1)) / 2;
-      tags.forEach(function (t, i) { c.fillStyle = ['#C9283F', '#2457C5', '#137A50', '#C2307A'][i % 4]; c.beginPath(); if (c.roundRect) c.roundRect(tx, y - 28, tw[i], 52, 26); else c.rect(tx, y - 28, tw[i], 52); c.fill(); c.fillStyle = '#FFFFFF'; c.fillText(t, tx + tw[i] / 2, y + 10); tx += tw[i] + 16; });
-      y += 90; c.fillStyle = '#FFD23F'; c.fillRect(W / 2 - 60, y - 2, 120, 4);
-      y += 70; c.fillStyle = '#FFD86B'; c.font = fonts[1]; c.fillText("TODAY'S MESSAGE", W / 2, y);
-      y += 80; c.fillStyle = '#F6F0FF'; c.font = fonts[5];
+      tags.forEach(function (t, i) { c.fillStyle = 'rgba(255,255,255,.08)'; c.strokeStyle = '#F4D58D'; c.lineWidth = 2; c.beginPath(); if (c.roundRect) c.roundRect(tx, y - 28, tw[i], 52, 26); else c.rect(tx, y - 28, tw[i], 52); c.fill(); c.stroke(); c.fillStyle = '#F4D58D'; c.fillText(t, tx + tw[i] / 2, y + 10); tx += tw[i] + 16; });
+      y += 90; c.fillStyle = '#F4D58D'; c.fillRect(W / 2 - 60, y - 1, 120, 2); c.beginPath(); c.arc(W / 2, y, 6, 0, 7); c.fill();
+      y += 70; c.fillStyle = '#F4D58D'; c.font = fonts[1]; c.fillText("TODAY'S MESSAGE", W / 2, y);
+      y += 80; c.fillStyle = '#F7F5F0'; c.font = fonts[5];
       ml.forEach(function (l) { c.fillText(l, W / 2, y); y += 70; });
-      c.fillStyle = '#CFC8F2'; c.font = fonts[1]; c.fillText(CARD_URL, W / 2, H - 80);
+      c.fillStyle = '#C9D1EE'; c.font = fonts[1]; c.fillText(CARD_URL, W / 2, H - 80);
       return new Promise(function (ok) { cv.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
