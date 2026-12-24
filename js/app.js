@@ -495,41 +495,45 @@
         h('div', { class: 'ctime' }, icon('g_time'), h('div', {}, '더 살필 시간 ', h('b', { text: ch.text }), h('br'), h('span', { class: 'small', text: '오늘 일진(' + BR_KO[di.pillar.b] + ')과 부딪히는 ' + BR_KO[ch.b] + '시' }))),
         h('p', { class: 'prep' }, h('b', { text: '이렇게 대비하세요 ' }), pick(C.prep[main], 1)));
     }
-    return [head('오늘의 운세', S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel]),
-      h('p', { class: 'who-line', text: who }),
-      luckStrip(),
-      h('section', { class: 'guide' }, h('img', { class: 'pine', src: 'img/pine.png', alt: '', 'aria-hidden': 'true' }),
-        h('div', { class: 'en', text: "TODAY'S FORTUNE" }), h('h2', { class: 'tt', text: tot.title }),
-        h('div', { class: 'kw' }, tot.keywords.map(function (x) { return h('span', { text: '#' + x }); })),
-        h('p', { class: 'msg wide', text: tot.body }),
-        h('p', { class: 'use' }, h('b', { text: '활용 방향 ' }), tot.use)),
-      h('section', { class: 'paper' }, h('h3', { class: 'sec', text: '오늘의 운세 지표' }), bars(di.idx, true), h('p', { class: 'small', text: IDX_NOTE })),
-      h('section', { class: 'paper areas' },
-        [['wealth', '재물운', pick(D.area.wealth[k], 0)], ['career', '직업운', pick(D.area.career[k], 1)], ['g_health', '건강운', pick(D.health[di.factor.health], 0)], ['intimacy', '애정운', pick(D.love[di.factor.love], 1)]].map(function (a) {
+    // 2026-12-24: 전체 사주 풀이·궁합처럼 짧은 결과지. 대운·용신·지표 % 같은 자세한 내용은 "더 알고 싶다면"에만
+    var CT = T.casual.today, V = CT.vibe[k], msg = pick(D.message[k], 0), main = di.factor.caution[0], ch = clashHour(di.pillar.b);
+    var wt = (main === 'luckclash' || main === 'yearclash') ? CT.safeTitle : pick(D.caution.title[main], 0);
+    function sec(no, en, tt) { return h('div', { class: 'cz-head' }, h('span', { class: 'cz-no', text: no }), h('div', {}, h('div', { class: 'cz-en', text: en }), h('h2', { text: tt }))); }
+    function meter(label, v) { var lv = cautionLevel(v); return h('div', { class: 'cz-m lv' + lv }, h('small', { text: label }), h('span', { class: 'dots', role: 'img', 'aria-label': label + ' ' + CT.lv[lv] }, [3, 2, 1].map(function (x) { return h('i', { class: x >= lv ? 'on' : '' }); })), h('b', { text: CT.lv[lv] })); }
+    function kit(ic, small, name) { return h('div', {}, ic, h('small', { text: small }), h('b', { text: name })); }
+    return [head('오늘의 운세', t.m + '월 ' + t.d + '일 · ' + (p.name || '나')),
+      h('section', { class: 'cz-type' }, h('div', { class: 'cz-en', text: CT.label }), h('div', { class: 'cz-big', lang: 'en', text: V.en }), h('h2', { text: tot.title }),
+        h('div', { class: 'kw' }, tot.keywords.map(function (x) { return h('span', { text: '#' + x }); })), h('p', { class: 'cz-one', text: msg })),
+      sec('1', 'ENERGY', '오늘의 에너지'), h('p', { class: 'small', text: CT.energyLead }),
+      h('div', { class: 'cz-meter' }, meter('돈', di.idx[0]), meter('건강', di.idx[1]), meter('사랑', di.idx[2])),
+      h('div', { class: 'paper' }, h('p', { class: 'use' }, h('b', { text: '이렇게 써 보세요 ' }), tot.use)),
+      sec('2', 'LOVE · MONEY · WORK', '오늘의 한 줄'), h('section', { class: 'paper areas' },
+        [['intimacy', '사랑', pick(D.love[di.factor.love], 1)], ['wealth', '돈', pick(D.area.wealth[k], 0)], ['career', '일', pick(D.area.career[k], 1)], ['g_health', '건강', pick(D.health[di.factor.health], 0)]].map(function (a) {
           return h('div', { class: 'area' }, icon(a[0]), h('div', {}, h('h3', { text: a[1] }), h('p', { text: a[2] })));
         })),
-      cautionCard(),
-      di.yongDay ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '용신 날' }), h('p', { text: '오늘은 나에게 필요한 ' + EL[gel] + ' 기운이 들어오는 날입니다. 미뤄 둔 일을 차분히 시작하기 좋습니다.' }))
-        : di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
-      h('h2', { class: 'more-title', text: '오늘의 개운법' }),
-      h('p', { class: 'small lead-in', text: YS ? '내 사주에 필요한 ' + EL[gel] + ' 기운(용신)을 오늘 생활 속에서 채워 보세요.' : '내 사주에 부족한 ' + EL[L.fill] + ' 기운을 오늘 생활 속에서 채워 보세요.' }),
-      h('div', { class: 'gaeun' },
-        gcard('추천 색상', swatch, col.name, col.hex, col.why, col.use),
-        gcard('추천 소품', icon('g_item'), item.name, null, item.why, item.use),
-        gcard('추천 장소', icon('g_place'), place.name, null, place.why, place.do),
-        gcard('추천 행동', icon('g_action'), act.name, null, act.why, null)),
-      h('section', { class: 'paper dodont' },
-        h('div', {}, h('div', { class: 'en', text: 'DO' }), h('h3', { text: '오늘 권장하는 행동' }), h('ul', {}, three(D.do[k]).map(function (x) { return h('li', { text: x }); }))),
-        h('div', {}, h('div', { class: 'en', text: "DON'T" }), h('h3', { text: '오늘 주의할 행동' }), h('ul', {}, three(D.dont[k]).map(function (x) { return h('li', { text: x }); })))),
-      h('section', { class: 'today-msg' }, h('div', { class: 'en', text: "TODAY'S MESSAGE" }), h('p', { text: pick(D.message[k], 0) }),
-        h('div', { class: 'row-btns' }, cardButton({ date: t.y + '.' + pad(t.m) + '.' + pad(t.d) + ' · ' + WEN[t.w], stamp: t.y + pad(t.m) + pad(t.d), day: S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel], title: tot.title, kw: tot.keywords, msg: pick(D.message[k], 0) })),
-        h('p', { class: 'small', text: '카드에는 이름과 생년월일이 들어가지 않습니다.' }),
-        h('p', { class: 'sr', id: 'card-say', 'aria-live': 'polite' })),
-      h('section', { class: 'guide premium' }, h('img', { class: 'cloud', src: 'img/cloud.png', alt: '', 'aria-hidden': 'true' }),
-        h('div', { class: 'en', text: 'PREMIUM REPORT' }), h('h2', { text: '오늘의 운을 넘어, 인생의 큰 흐름을 읽다.' }),
-        h('p', { class: 'msg wide', text: '타고난 기질과 잠재력, 평생 대운부터 향후 10년의 인생 전략까지 담은 당신만의 인생설계서.' }),
-        h('a', { class: 'btn', href: '#/total', text: '나의 사주 깊이 알아보기' })),
-      h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '이달의 흐름 보기 →' })),
+      sec('3', 'LUCKY KIT', '오늘의 행운 도구'), h('p', { class: 'small', text: CT.kitLead.replace('{el}', EL[gel]) }),
+      h('div', { class: 'cz-kit four' }, kit(swatch, '색', col.name), kit(null, '소품', item.name), kit(null, '장소', place.name), kit(null, '행동', act.name)),
+      sec('4', "DO & DON'T", '해 볼 일과 피할 일'), h('div', { class: 'cz-two' },
+        h('div', { class: 'paper' }, h('h3', { text: '해 볼 일' }), h('ul', { class: 'cz-list plus' }, three(D.do[k]).map(function (x) { return h('li', { text: x }); }))),
+        h('div', { class: 'paper' }, h('h3', { text: '피할 일' }), h('ul', { class: 'cz-list minus' }, three(D.dont[k]).map(function (x) { return h('li', { text: x }); })))),
+      sec('5', 'WATCH OUT', '오늘 살필 점'), h('div', { class: 'paper' }, h('h3', { text: wt }), h('p', { text: pick(D.caution.prep[main], 1) }),
+        h('p', { class: 'small' }, CT.watchTime + ' ', h('b', { text: ch.text }))),
+      h('div', { class: 'row-btns' }, cardButton({ label: CT.label, date: t.y + '.' + pad(t.m) + '.' + pad(t.d) + ' · ' + WEN[t.w], stamp: t.y + pad(t.m) + pad(t.d), day: V.en, title: tot.title, kw: tot.keywords, msg: msg }),
+        h('a', { class: 'btn ghost small-btn', href: '#/total', text: '나의 사주 유형 보기 →' })),
+      h('p', { class: 'small', text: '카드에는 이름과 생년월일이 들어가지 않습니다.' }), h('p', { class: 'sr', id: 'card-say', 'aria-live': 'polite' }),
+      h('details', { class: 'cz-more' }, h('summary', { text: T.casual.more }),
+        h('p', { class: 'muted', text: S.STEMS[di.pillar.s] + S.BRANCHES[di.pillar.b] + '일 · ' + T.calendar.label[di.rel] }), h('div', { class: 'paper' }, h('p', { text: tot.body })),
+        luckStrip(),
+        h('section', { class: 'paper' }, h('h3', { class: 'sec', text: '오늘의 운세 지표' }), bars(di.idx, true), h('p', { class: 'small', text: IDX_NOTE })),
+        cautionCard(),
+        di.yongDay ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '용신 날' }), h('p', { text: '오늘은 나에게 필요한 ' + EL[gel] + ' 기운이 들어오는 날입니다. 미뤄 둔 일을 차분히 시작하기 좋습니다.' }))
+          : di.fill ? h('div', { class: 'paper' }, h('span', { class: 'tag', text: '채움 날' }), h('p', { text: T.luck.fillDay })) : null,
+        h('div', { class: 'gaeun' },
+          gcard('추천 색상', swatch.cloneNode(), col.name, col.hex, col.why, col.use),
+          gcard('추천 소품', icon('g_item'), item.name, null, item.why, item.use),
+          gcard('추천 장소', icon('g_place'), place.name, null, place.why, place.do),
+          gcard('추천 행동', icon('g_action'), act.name, null, act.why, null)),
+        h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '이달의 흐름 보기 →' })),
       h('p', { class: 'note', text: '오늘의 운세는 전통 명리학을 바탕으로 한 해석이며, 과학적으로 검증된 미래 예측이 아닙니다. ' + FUN_NOTE })];
   };
 

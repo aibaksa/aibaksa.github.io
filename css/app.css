@@ -595,3 +595,14 @@ body{background:#0B1026}
 .cz-pair small{color:var(--gray)}
 .cz-date{display:flex;gap:14px;align-items:flex-start}
 .cz-date .swatch{flex:none;width:34px;height:34px;border-radius:50%;margin-top:4px}
+/* 오늘의 운세 결과지 (2026-12-24) */
+.cz-kit.four{grid-template-columns:repeat(2,1fr)}
+.cz-meter{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
+.cz-m{padding:12px 6px;border-radius:12px;text-align:center;background:#FFFFFF;border:1px solid #E2DCCB}
+.cz-m small{display:block;color:#5A6078}
+.cz-m b{display:block;color:#0B1026}
+.cz-m .dots{display:flex;justify-content:center;gap:5px;margin:6px 0}
+.cz-m .dots i{width:10px;height:10px;border-radius:50%;background:#E2DCCB}
+.cz-m.lv1 .dots i.on{background:#2E8B57}
+.cz-m.lv2 .dots i.on{background:#C9A227}
+.cz-m.lv3 .dots i.on{background:#C0504D}
