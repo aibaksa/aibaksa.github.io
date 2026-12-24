@@ -520,3 +520,28 @@ nav.tabs a.on{color:#FFD23F}
 .card.c-luck{background:linear-gradient(150deg,#C4500F,#9E3D08)}
 @media print{header.top,nav.tabs{background:none!important;box-shadow:none}header.top .logo{color:#3B1E62}}
 .rp-cover .rp-for{color:#FFD23F}
+
+/* ===== 시안 B 밤하늘과 금빛 (2026-12-24 사용자 선택, 해외 미국·호주·캐나다용, C-86). design/theme_options/themes.js 에서 옮김. 위의 색을 덮어씀 ===== */
+:root{--ivory:#F7F5F0;--green:#1B2A5E;--gold:#8A6418;--champ:#F4D58D;--gray:#5C6075;--line:#DDD8CC;--ink:#151A30}
+body[data-page] .app,[data-page="home"] .app{background:radial-gradient(1px 1px at 20% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 85% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 35% 40%,#ffffffaa 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60% 55%,#ffffffaa 50%,transparent 51%),radial-gradient(1px 1px at 12% 70%,#ffffff88 50%,transparent 51%),linear-gradient(180deg,#0B1026 0%,#141B44 55%,#1B2A5E 100%)!important}
+body:not([data-page="home"]) .app{background:#F7F5F0!important}
+body[data-page] header.top{background:#0B1026!important}
+body[data-page] header.top .logo,body[data-page] header.top .icons,body[data-page] header.top .back{color:#F4D58D!important}
+body:not([data-page="home"]) header.top::after{background:linear-gradient(90deg,transparent,#F4D58D,transparent)!important;height:2px!important;bottom:-2px!important}
+body[data-page] .saek{background:linear-gradient(90deg,transparent,#F4D58D,transparent);height:2px!important;box-shadow:none!important}
+body[data-page] .saek i{background:transparent!important}
+body[data-page] .hero-baksa .date{color:#F4D58D!important}
+body[data-page] .hero-baksa .bubble{color:#151A30!important}
+body[data-page] .guide,body[data-page] .guide.fest,body[data-page] .rp-cover{background:linear-gradient(160deg,#1B2A5E,#2A2466)!important;border:1px solid rgba(244,213,141,.45);box-shadow:0 12px 30px rgba(0,0,0,.35)!important}
+body[data-page] .guide .en{color:#F4D58D!important}
+body[data-page] .guide .btn.btn{background:#F4D58D!important;color:#0B1026!important}
+body[data-page] .btn:not(.ghost){background:#1B2A5E!important}
+body[data-page] .guide .bars .bar i{background:#F4D58D!important}
+body[data-page] .card[class*=" c-"]{background:rgba(255,255,255,.06)!important;border:1px solid rgba(244,213,141,.35)!important;box-shadow:none!important}
+body[data-page] .card[class*=" c-"] h3,body[data-page] .card[class*=" c-"] p{color:#FFFFFF!important}
+body[data-page] .card[class*=" c-"] svg.ic{color:#F4D58D!important}
+body:not([data-page="home"]) .card[class*=" c-"]{background:#1B2A5E!important}
+body[data-page] nav.tabs{background:rgba(11,16,38,.97)!important}
+body[data-page] nav.tabs a{color:#B9BCD6!important}
+body[data-page] nav.tabs a.on{color:#F4D58D!important}
+body{background:#0B1026}
