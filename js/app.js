@@ -105,7 +105,7 @@
   };
   function icon(k) { var s = sv('svg', { class: 'ic', viewBox: '0 0 34 34', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); s.innerHTML = IC[k]; return s; }
   var MENU = [
-    { k: 'total', t: '사주팔자 총운', d: '타고난 기질과 인생의 큰 흐름' },
+    { k: 'total', t: '전체 사주 풀이', d: '나의 사주 유형과 인생의 큰 흐름' },
     { k: 'today', t: '오늘의 운세', d: '오늘의 운 흐름과 활용 가이드' },
     { k: 'wealth', t: '재물운', d: '재물의 흐름과 투자 타이밍' },
     { k: 'career', t: '직업운', d: '이직 · 승진 · 커리어 방향' },
@@ -332,39 +332,62 @@
       h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/calendar', text: '캘린더' }), h('a', { class: 'btn ghost small-btn', href: '#/my', text: 'MY 사주' }))];
   };
 
-  pages.total = function () {
-    var p = me(); if (!p) return needPerson('사주팔자 총운', '타고난 기질과 인생의 큰 흐름', 'self', 'total');
-    var r = calc(p); if (!r.ok) return [head('사주팔자 총운'), h('p', { text: '생년월일을 다시 확인해 주세요.' })];
-    var D = T.total.dayMaster[r.dayMaster], e = S.STEM_ELEMENT[r.dayMaster], L = S.luckElements(r);
-    var out = [head('사주팔자 총운', nameOf(p) + ' · ' + birthLine(p)), pillarsView(r)];
-    if (r.notes.unknownTime) out.push(h('p', { class: 'small', text: '태어난 시간을 몰라 시주는 비워 두고 여섯 글자로 풀었습니다.' }));
-    out.push(h('div', { class: 'paper' }, h('div', { class: 'tag', text: S.STEMS[r.dayMaster] + ELH[e] + ' 일간' }), h('h3', { text: D.title }),
-      h('div', { class: 'kw' }, D.keywords.map(function (k) { return h('span', { text: k }); })), paras(D.nature)));
-    out.push(h('h2', { class: 'sec', text: '인생의 큰 흐름' }), h('div', { class: 'paper' }, paras(D.flow)));
-    out.push(h('h2', { class: 'sec', text: '다섯 기운의 균형' }), elementBars(r));
-    var many = r.elements.map(function (n, i) { return n >= 3 ? i : -1; }).filter(function (i) { return i >= 0; });
-    var none = r.elements.map(function (n, i) { return n === 0 ? i : -1; }).filter(function (i) { return i >= 0; });
-    many.forEach(function (i) { out.push(h('div', { class: 'paper' }, h('span', { class: 'tag', text: EL[i] + ' 기운이 많음' }), paras(T.total.many[i]))); });
-    none.forEach(function (i) { out.push(h('div', { class: 'paper' }, h('span', { class: 'tag', text: EL[i] + ' 기운이 없음' }), paras(T.total.none[i]))); });
-    if (!many.length && !none.length) out.push(h('p', { class: 'small', text: '다섯 기운이 한쪽으로 크게 치우치지 않은 편입니다.' }));
-    if (LK) { // 용신과 대운 (2026-12-16, design/yongsin_daeun_rules.md)
-      var F = T.fortune, ys = LK.yongsin(r), st = ys.strength.state;
-      out.push(h('h2', { class: 'sec', text: '나에게 필요한 기운' }), h('div', { class: 'paper' },
-        h('span', { class: 'tag', text: '용신 ' + EL[ys.yong] + ' · 희신 ' + EL[ys.hee] }),
-        h('p', { style: 'margin-top:8px', text: F.strength[st] + ' ' + F.why[ys.why] }), h('p', { text: F.use[ys.yong] }),
-        ys.johu >= 0 ? h('p', { class: 'small', text: F.johu[String(ys.johu)] }) : null));
-      out.push(h('h2', { class: 'sec', text: '대운의 흐름' }));
-      var tt = today(), a = LK.at(r, p.gender, tt.y, tt.m, tt.d);
-      if (!a.luck) out.push(h('p', { class: 'muted', text: F.noGender }));
-      else {
-        out.push(h('p', { class: 'small', text: F.daeunNote + (a.luck.approx ? ' ' + F.approx : '') }));
-        out.push(h('div', { class: 'daeun' }, a.luck.cycles.slice(0, 8).map(function (c, i) {
-          return h('div', { class: 'drow' + (i === a.luckIndex ? ' now' : '') }, h('span', { class: 'age', text: Math.round(c.fromAge) + '세' }), h('b', { class: 'gz', text: gz(c) }),
-            h('p', { text: (i === a.luckIndex ? '지금 · ' : '') + F.daeun[rel(e, S.STEM_ELEMENT[c.s])] }));
-        })));
-      }
+  pages.total = function () { // 전체 사주 풀이 (2026-12-24, C-90): MBTI 결과지처럼 짧게 8개 장. 자세한 풀이는 "더 알고 싶다면"과 총운 리포트
+    var p = me(); if (!p) return needPerson('전체 사주 풀이', '나의 사주 유형과 인생의 큰 흐름', 'self', 'total');
+    var r = calc(p); if (!r.ok) return [head('전체 사주 풀이'), h('p', { text: '생년월일을 다시 확인해 주세요.' })];
+    var C = T.casual, ty = C.type[r.dayMaster], e = S.STEM_ELEMENT[r.dayMaster], L = S.luckElements(r);
+    function sec(no, en, title) { return h('div', { class: 'cz-head' }, h('span', { class: 'cz-no', text: no }), h('div', {}, h('div', { class: 'cz-en', text: en }), h('h2', { text: title }))); }
+    function list(a, cls) { return h('ul', { class: 'cz-list ' + cls }, a.map(function (x) { return h('li', { text: x }); })); }
+    function typesOf(el) { return C.type[el * 2].name + ' · ' + C.type[el * 2 + 1].name; }
+    var out = [head('전체 사주 풀이', nameOf(p) + ' · ' + birthLine(p))];
+    // 0 나의 사주 유형
+    out.push(h('section', { class: 'cz-type' }, h('div', { class: 'cz-en', text: 'YOUR SAJU TYPE' }),
+      h('div', { class: 'cz-big', lang: 'en', text: ty.en + ' · ' + ty.nick }), h('h2', { text: ty.name }),
+      h('div', { class: 'kw' }, ty.keywords.map(function (k) { return h('span', { text: k }); })), h('p', { class: 'cz-one', text: ty.one })));
+    // 1 다섯 기운
+    var el = r.elements, mx = el.indexOf(Math.max.apply(null, el)), mn = el.indexOf(Math.min.apply(null, el));
+    var sum = el[mx] - el[mn] <= 1 ? C.balanced : EL[mx] + ' 기운이 많고 ' + EL[mn] + ' 기운이 적은 사람입니다. ' + C.el[mx] + ' ' + C.elMany[mx];
+    out.push(sec('1', 'FIVE ELEMENTS', '나의 다섯 기운'), elementBars(r), h('p', { class: 'cz-sum', text: sum }));
+    if (r.notes.unknownTime) out.push(h('p', { class: 'small', text: '태어난 시간을 몰라 시간 기둥은 빼고 풀었습니다.' }));
+    // 2 성격
+    out.push(sec('2', 'PERSONALITY', '성격: 강점과 조심할 점'), h('div', { class: 'paper' }, h('h3', { text: '속마음' }), h('p', { text: ty.inside })), h('div', { class: 'cz-two' },
+      h('div', { class: 'paper' }, h('h3', { text: '강점' }), list(ty.strengths, 'plus')),
+      h('div', { class: 'paper' }, h('h3', { text: '조심할 점' }), list(ty.cautions, 'minus'))));
+    // 3 사랑과 관계
+    out.push(sec('3', 'LOVE', '사랑과 관계'), h('div', { class: 'paper' }, h('p', { text: ty.love }),
+      h('p', { class: 'cz-fit' }, h('b', { text: '잘 맞는 유형 ' }), typesOf((e + 4) % 5) + ', ' + typesOf((e + 1) % 5)),
+      h('p', { class: 'cz-fit' }, h('b', { text: '부딪히기 쉬운 유형 ' }), typesOf((e + 3) % 5)),
+      h('p', { class: 'small', text: C.matchNote }), h('a', { class: 'btn', href: '#/match', text: '궁합 보기' })));
+    // 4 일과 돈
+    out.push(sec('4', 'WORK & MONEY', '일과 돈'), h('div', { class: 'paper' }, h('p', { text: ty.work }),
+      h('div', { class: 'kw' }, ty.jobs.map(function (k) { return h('span', { text: k }); })), h('h3', { text: '돈 쓰는 습관' }), h('p', { text: ty.money })));
+    // 5 인생의 계절, 6 올해의 흐름
+    var tt = today(), a = LK ? LK.at(r, p.gender, tt.y, tt.m, tt.d) : null;
+    out.push(sec('5', 'LIFE SEASONS', '인생의 계절'));
+    if (!a || !a.luck) out.push(h('p', { class: 'muted', text: C.noGender }));
+    else {
+      var cur = a.luck.cycles[a.luckIndex], cs = cur ? C.season[rel(e, S.STEM_ELEMENT[cur.s])] : null;
+      if (cs) out.push(h('div', { class: 'paper cz-now' }, h('span', { class: 'tag', text: '지금 · ' + Math.round(cur.fromAge) + '세부터' }), h('h3', { text: cs.name }), h('p', { text: cs.line })));
+      out.push(h('div', { class: 'cz-seasons' }, a.luck.cycles.slice(0, 8).map(function (c, i) {
+        return h('div', { class: 'cz-s' + (i === a.luckIndex ? ' now' : '') }, h('span', { text: Math.round(c.fromAge) + '세' }), h('b', { text: C.season[rel(e, S.STEM_ELEMENT[c.s])].name }));
+      })));
     }
-    out.push(h('div', { class: 'row-btns' }, h('a', { class: 'btn ghost small-btn', href: '#/luck', text: '부족한 ' + EL[L.fill] + ' 기운 채우기 →' }), h('a', { class: 'btn ghost small-btn', href: '#/report', text: '총운 리포트 보기 →' })));
+    if (a) out.push(sec('6', 'THIS YEAR', tt.y + '년의 흐름'), h('div', { class: 'paper' }, h('p', { text: C.year[rel(e, S.STEM_ELEMENT[a.year.s])] })));
+    // 7 행운 도구
+    var f = L.fill, G = T.daily.gaeun[f], col = G.color[0], lk = C.lucky[f];
+    out.push(sec('7', 'LUCKY KIT', '행운 도구'), h('p', { class: 'small', text: '부족한 ' + EL[f] + ' 기운을 채워 주는 것들입니다.' }), h('div', { class: 'cz-kit' },
+      h('div', {}, h('span', { class: 'swatch', style: 'background:' + col.hex, 'aria-hidden': 'true' }), h('small', { text: '색' }), h('b', { text: col.name })),
+      h('div', {}, h('small', { text: '숫자' }), h('b', { text: lk.number })), h('div', {}, h('small', { text: '방향' }), h('b', { text: lk.dir }))),
+      h('p', { class: 'cz-sum', text: lk.habit }));
+    out.push(h('div', { class: 'paper cz-tip' }, h('h3', { text: C.tipTitle }), h('p', { text: ty.tip })));
+    // 공유와 궁합 권유
+    out.push(h('div', { class: 'row-btns' }, cardButton({ label: 'YOUR SAJU TYPE', msgLabel: 'ONE LINE', date: ty.en + ' · ' + ty.nick, stamp: 'type', day: '', title: ty.name, kw: ty.keywords, msg: ty.one }),
+      h('a', { class: 'btn ghost small-btn', href: '#/match', text: '친구와 궁합 보기 →' })), h('p', { class: 'sr', id: 'card-say', 'aria-live': 'polite' }));
+    // 더 알고 싶다면 (명리 용어는 여기에만)
+    var more = [pillarsView(r), h('div', { class: 'paper' }, h('div', { class: 'tag', text: S.STEMS[r.dayMaster] + ELH[e] + ' 일간' }), paras(T.total.dayMaster[r.dayMaster].nature))];
+    if (LK) { var F = T.fortune, ys = LK.yongsin(r); more.push(h('div', { class: 'paper' }, h('span', { class: 'tag', text: '용신 ' + EL[ys.yong] + ' · 희신 ' + EL[ys.hee] }), h('p', { style: 'margin-top:8px', text: F.strength[ys.strength.state] + ' ' + F.why[ys.why] }))); }
+    more.push(h('a', { class: 'btn ghost small-btn', href: '#/report', text: '자세한 총운 리포트 보기 →' }));
+    out.push(h('details', { class: 'cz-more' }, h('summary', { text: C.more }), more));
     out.push(h('p', { class: 'note', text: FUN_NOTE }));
     return out;
   };
@@ -391,7 +414,7 @@
     var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var c = cv.getContext('2d'), SER = '"Noto Serif KR", serif', SAN = '"Baksa Sans", sans-serif', EN = '"EB Garamond", Georgia, serif';
     var fonts = ['900 50px ' + SER, '500 28px ' + EN, '700 34px ' + SER, '900 64px ' + SER, '600 30px ' + SAN, '700 40px ' + SER];
-    var all = [d.date, d.day, d.title, d.kw.join(' '), d.msg, CARD_URL, "AI 박사가 알려주는 사주 TODAY'S FORTUNE MESSAGE"].join(' ');
+    var all = [d.date, d.day, d.title, d.kw.join(' '), d.msg, CARD_URL, d.label || '', d.msgLabel || '', "AI 박사가 알려주는 사주 TODAY'S FORTUNE MESSAGE"].join(' ');
     // 2026-12-24 밤하늘과 금빛 (C-87): 남색 밤하늘, 별, 금빛 테두리, AI 박사. 이름·생일은 넣지 않음
     return Promise.all(fonts.map(function (f) { return document.fonts ? document.fonts.load(f, all).catch(function () { }) : null; }).concat([loadImg('img/baksa.svg'), loadImg('img/gat.svg')])).then(function (r) {
       var baksa = r[fonts.length], gat = r[fonts.length + 1];
@@ -407,7 +430,7 @@
       if (baksa) { var bh = 250, bw = bh * 400 / 760; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 20; c.shadowOffsetY = 8; c.drawImage(baksa, W - 80 - bw, 70, bw, bh); c.restore(); }
       c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       c.fillStyle = '#FFFFFF'; c.font = fonts[0]; c.fillText('AI 박사가 알려주는 사주', W / 2, 170);
-      c.fillStyle = '#F4D58D'; c.font = fonts[1]; c.fillText("TODAY'S FORTUNE", W / 2, 236);
+      c.fillStyle = '#F4D58D'; c.font = fonts[1]; c.fillText(d.label || "TODAY'S FORTUNE", W / 2, 236);
       c.fillStyle = '#C9D1EE'; c.fillText(d.date, W / 2, 284);
       c.fillStyle = '#F4D58D'; c.font = fonts[2]; c.fillText(d.day, W / 2, 372);
       c.font = fonts[3]; var tl = wrapText(c, d.title, 860).slice(0, 3); c.font = fonts[5]; var ml = wrapText(c, d.msg, 800).slice(0, 5);
@@ -417,7 +440,7 @@
       c.font = fonts[4]; var tags = d.kw.map(function (k) { return '#' + k; }), tw = tags.map(function (t) { return c.measureText(t).width + 40; }), tx = W / 2 - (tw.reduce(function (a, b) { return a + b; }, 0) + 16 * (tags.length - 1)) / 2;
       tags.forEach(function (t, i) { c.fillStyle = 'rgba(255,255,255,.08)'; c.strokeStyle = '#F4D58D'; c.lineWidth = 2; c.beginPath(); if (c.roundRect) c.roundRect(tx, y - 28, tw[i], 52, 26); else c.rect(tx, y - 28, tw[i], 52); c.fill(); c.stroke(); c.fillStyle = '#F4D58D'; c.fillText(t, tx + tw[i] / 2, y + 10); tx += tw[i] + 16; });
       y += 90; c.fillStyle = '#F4D58D'; c.fillRect(W / 2 - 60, y - 1, 120, 2); c.beginPath(); c.arc(W / 2, y, 6, 0, 7); c.fill();
-      y += 70; c.fillStyle = '#F4D58D'; c.font = fonts[1]; c.fillText("TODAY'S MESSAGE", W / 2, y);
+      y += 70; c.fillStyle = '#F4D58D'; c.font = fonts[1]; c.fillText(d.msgLabel || "TODAY'S MESSAGE", W / 2, y);
       y += 80; c.fillStyle = '#F7F5F0'; c.font = fonts[5];
       ml.forEach(function (l) { c.fillText(l, W / 2, y); y += 70; });
       c.fillStyle = '#C9D1EE'; c.font = fonts[1]; c.fillText(CARD_URL, W / 2, H - 80);
@@ -841,7 +864,7 @@
   }
   function go(path) { location.hash = '#/' + (path || ''); }
   var TAB = { home: 'home', calendar: 'calendar', consult: 'consult', my: 'my' };
-  var TITLES = { home: '', total: '사주팔자 총운', today: '오늘의 운세', wealth: '재물운', career: '직업운', match: '궁합', intimacy: '속궁합', child: '자녀 진로', luck: '개운법', calendar: '캘린더', consult: '상담', my: 'MY 사주', person: '생년월일 입력', menu: '전체 메뉴', report: '사주팔자 총운 리포트' };
+  var TITLES = { home: '', total: '전체 사주 풀이', today: '오늘의 운세', wealth: '재물운', career: '직업운', match: '궁합', intimacy: '속궁합', child: '자녀 진로', luck: '개운법', calendar: '캘린더', consult: '상담', my: 'MY 사주', person: '생년월일 입력', menu: '전체 메뉴', report: '사주팔자 총운 리포트' };
   var last = null;
   function render() {
     var r = parse(), fn = pages[r.name] || pages.home;

@@ -551,3 +551,41 @@ body{background:#0B1026}
 .menu.trio .card:first-child{grid-column:1/-1}
 .more-link{text-align:center;margin-top:14px}
 .more-link a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* 전체 사주 풀이 (2026-12-24, C-90): MBTI 결과지처럼 짧은 8개 장, 밤하늘과 금빛 */
+.cz-type{margin:14px 0 6px;padding:26px 20px 22px;border-radius:18px;text-align:center;color:#FFFFFF;background:radial-gradient(circle at 80% 15%,rgba(244,213,141,.25),transparent 55%),linear-gradient(160deg,#0B1026,#1B2A5E);border:1px solid rgba(244,213,141,.6)}
+.cz-type .cz-en{color:#F4D58D}
+.cz-type .cz-big{font:600 var(--fs-h2) var(--en);color:#F4D58D;margin-top:6px}
+.cz-type h2{font:900 var(--fs-chapter)/var(--lh-title) var(--serif);color:#FFFFFF;margin:4px 0 12px}
+.cz-type .kw{justify-content:center}
+.cz-type .kw span{background:rgba(255,255,255,.08);border:1px solid #F4D58D;color:#F4D58D}
+.cz-one{margin:14px 0 0;color:#E6E9F5}
+.cz-en{font:500 var(--fs-en) var(--en);letter-spacing:.12em;color:#8A6A1F}
+.cz-head{display:flex;align-items:center;gap:12px;margin:30px 0 10px}
+.cz-head h2{margin:0;font:900 var(--fs-h2) var(--serif);color:#0B1026}
+.cz-no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 var(--fs-label) var(--en);color:#F4D58D;background:#0B1026}
+.cz-sum{margin:10px 2px 0}
+.cz-two{display:grid;grid-template-columns:1fr;gap:10px}
+.cz-two .paper{margin:0}
+.cz-list{margin:6px 0 0;padding:0;list-style:none}
+.cz-list li{position:relative;padding:4px 0 4px 22px}
+.cz-list li::before{position:absolute;left:0;top:4px;font-weight:700}
+.cz-list.plus li::before{content:"+";color:#1F7A4D}
+.cz-list.minus li::before{content:"−";color:#A8380B}
+.cz-fit{margin:8px 0 0}
+.cz-now h3{margin:6px 0 4px}
+.cz-seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.cz-s{padding:8px 4px;border-radius:10px;text-align:center;background:#FFFFFF;border:1px solid #E2DCCB}
+.cz-s span{display:block;font:500 var(--fs-label) var(--en);color:#5A6078}
+.cz-s b{display:block;font-size:var(--fs-label);line-height:1.3;color:#0B1026}
+.cz-s.now{background:#0B1026;border-color:#F4D58D}
+.cz-s.now span{color:#F4D58D}.cz-s.now b{color:#FFFFFF}
+.cz-kit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.cz-kit>div{padding:12px 6px;border-radius:12px;text-align:center;background:#FFFFFF;border:1px solid #E2DCCB}
+.cz-kit small{display:block;color:#5A6078}
+.cz-kit b{display:block;color:#0B1026}
+.cz-kit .swatch{display:block;margin:0 auto 4px}
+.cz-more{margin:26px 0 8px;padding:12px 14px;border-radius:12px;background:#FFFFFF;border:1px solid #E2DCCB}
+.cz-more summary{cursor:pointer;font-weight:700;color:#0B1026}
+.cz-more[open] summary{margin-bottom:10px}
+.cz-tip{margin-top:22px;border:1px solid #D9B96A;background:#FFFBEF}
+.cz-kit .swatch{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
